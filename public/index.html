@@ -1,43 +1,526 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <meta
-      name="description"
-      content="Web site created using create-react-app"
-    />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NACIP · National Agricultural Coordination & Intelligence Platform</title>
+    <!-- Font Awesome 6 (free) for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
 
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <title>React App</title>
-  </head>
-  <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
+        body {
+            background: #f8faf5;
+            color: #1e3a2e;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
 
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
+        /* subtle floating accent - agricultural tones */
+        .blob {
+            position: fixed;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle at 30% 50%, rgba(76, 175, 80, 0.15), rgba(33, 150, 83, 0.08) 70%);
+            border-radius: 50%;
+            filter: blur(70px);
+            z-index: -1;
+            top: -80px;
+            right: -50px;
+            pointer-events: none;
+        }
 
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
-  </body>
+        .blob2 {
+            bottom: -100px;
+            left: -60px;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(255, 193, 7, 0.12), rgba(255, 255, 255, 0) 80%);
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+        }
+
+        /* header / nav - FULL WIDTH DARK GREEN */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 5%;
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            background: #1e4a2a;  /* Dark forest green */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .logo i {
+            background: linear-gradient(135deg, #ffffff, #c8e6c9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 2rem;
+        }
+
+        .logo span {
+            background: linear-gradient(145deg, #ffffff, #e0e0e0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nacip-subtitle {
+            font-size: 0.75rem;
+            color: #c8e6c9;
+            margin-left: 44px;
+            margin-top: -5px;
+            letter-spacing: 0.3px;
+            opacity: 0.9;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.2rem;
+            align-items: center;
+            font-weight: 500;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: 0.2s;
+            padding: 0.5rem 0;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-links a:hover {
+            color: #c8e6c9;
+            border-bottom-color: #c8e6c9;
+        }
+
+        /* Special style for Ministry Login button */
+        .login-btn {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.5rem 1.2rem !important;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3) !important;
+        }
+
+        .login-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            color: white !important;
+            border-bottom-color: rgba(255, 255, 255, 0.3) !important;
+        }
+
+        /* main container */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 5%;
+        }
+
+        /* hero section */
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 2.5rem;
+            padding: 1rem 0 2rem 0;
+        }
+
+        .hero-content {
+            flex: 1 1 400px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: #c8e6c9;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #2e7d32;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.3px;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            color: #1a3a1e;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-content h1 i {
+            color: #4caf50;
+            font-style: normal;
+            background: linear-gradient(145deg, #2e7d32, #4caf50);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-description {
+            font-size: 1.2rem;
+            color: #2b5e2b;
+            max-width: 550px;
+            margin-bottom: 2rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 2rem;
+            margin: 2rem 0 2.5rem 0;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1b5e20;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #3b6e3b;
+        }
+
+        .hero-image {
+            flex: 1 1 300px;
+            background: linear-gradient(145deg, #d4edd4, #ffffff);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            padding: 1.8rem 2.2rem;
+            box-shadow: 30px 35px 40px -20px rgba(46,125,50,0.3);
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .hero-image i {
+            font-size: 10rem;
+            background: linear-gradient(35deg, #1b5e20, #4caf50);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-image p {
+            font-weight: 500;
+            color: #1e5e22;
+            margin-top: 1rem;
+        }
+
+        /* feature grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin: 3rem 0 3rem 0;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 2rem 1.5rem;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            box-shadow: 0 10px 25px -8px rgba(46,125,50,0.2);
+            transition: 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: #4caf50;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: #2e7d32;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: #1a3a1e;
+        }
+
+        .feature-card p {
+            color: #3b6e3b;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-tag {
+            display: inline-block;
+            background: #c8e6c9;
+            padding: 0.2rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #2e7d32;
+        }
+
+        /* ministry partners */
+        .partners {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+            opacity: 0.7;
+        }
+
+        .partner-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1e5e22;
+            font-weight: 500;
+        }
+
+        .partner-item i {
+            font-size: 1.5rem;
+        }
+
+        /* footer */
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            padding: 2rem 0 3rem;
+            border-top: 1px solid #b8dbb8;
+            margin-top: 2rem;
+            color: #3b6e3b;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .footer-links a {
+            text-decoration: none;
+            color: #1e5e22;
+        }
+
+        .social i {
+            font-size: 1.4rem;
+            margin-left: 1rem;
+            color: #3b8f3b;
+            transition: 0.2s;
+        }
+
+        .social i:hover {
+            color: #2e7d32;
+        }
+
+        /* NACIP full name display */
+        .nacip-full {
+            text-align: center;
+            margin: 0.5rem 0 2rem 0;
+            font-size: 1.1rem;
+            color: #2e7d32;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            background: rgba(200, 230, 201, 0.3);
+            padding: 0.5rem;
+            border-radius: 40px;
+            display: inline-block;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+        }
+
+        /* responsivity */
+        @media (max-width: 900px) {
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .hero-content h1 {
+                font-size: 2.8rem;
+            }
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 1.2rem;
+            }
+            .nacip-subtitle {
+                margin-left: 0;
+                text-align: center;
+            }
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="blob"></div>
+    <div class="blob2"></div>
+
+    <!-- navigation with NACIP full name -->
+    <nav class="navbar">
+        <div class="logo-container">
+            <div class="logo">
+                <i class="fas fa-seedling"></i>
+                <span>AgroNigeria OS</span>
+            </div>
+            <div class="nacip-subtitle">
+                <i class="fas fa-leaf" style="font-size: 0.7rem; margin-right: 4px;"></i> 
+                NACIP · National Agricultural Coordination & Intelligence Platform
+            </div>
+        </div>
+        <div class="nav-links">
+            <a href="#">Platform</a>
+            <a href="#">Intelligence</a>
+            <a href="#">Outcomes</a>
+            <a href="#">For Extension</a>
+            <a href="#">Dashboard</a>
+            <a href="#" class="login-btn"><i class="fas fa-lock" style="margin-right: 6px;"></i>Ministry Login</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- hero section with NACIP badge -->
+        <section class="hero">
+            <div class="hero-content">
+                <span class="hero-badge">
+                    <i class="fas fa-satellite-dish"></i> 
+                    Federal Ministry of Agriculture and Food Security
+                </span>
+               
+                
+                <h1>The central nervous system of <i>Nigerian agriculture</i></h1>
+                <p class="hero-description">Bringing every farmer's voice to the Ministry, instantly. AI-powered insights, real-time coordination, and a direct line from farm to policy.</p>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">36</span>
+                        <span class="stat-label">states + FCT</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">2.3M</span>
+                        <span class="stat-label">projected farmers</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">&#8358;2.1T</span>
+                        <span class="stat-label">saved from losses</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <i class="fas fa-map-marked-alt"></i>
+                <p>real-time farmer intelligence</p>
+            </div>
+        </section>
+
+        <!-- Feature Grid - Key Platform Capabilities -->
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3>Farmer Communication</h3>
+                <p>Farmers connect directly with extension officers and the Ministry. Voice-to-text in Yoruba, Hausa, Igbo, and English.</p>
+                <span class="feature-tag">Phase 1 · Live</span>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>Executive Dashboard</h3>
+                <p>Live farmer map, sentiment index, top complaints, and response time tracking across all 36 states.</p>
+                <span class="feature-tag">Phase 1 · Live</span>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h3>LLM Intelligence Layer</h3>
+                <p>AI clusters issues, predicts regional risks, and generates weekly Minister's briefs automatically.</p>
+                <span class="feature-tag">Phase 2 · Coming Q3</span>
+            </div>
+        </div>
+
+        <!-- Ministry Partners -->
+        <div class="partners">
+            <div class="partner-item">
+                <i class="fas fa-check-circle" style="color: #2e7d32;"></i>
+                <span>NAIP Integrated</span>
+            </div>
+            <div class="partner-item">
+                <i class="fas fa-check-circle" style="color: #2e7d32;"></i>
+                <span>NIN/BVN Verified</span>
+            </div>
+            <div class="partner-item">
+                <i class="fas fa-check-circle" style="color: #2e7d32;"></i>
+                <span>NASC Compatible</span>
+            </div>
+            <div class="partner-item">
+                <i class="fas fa-check-circle" style="color: #2e7d32;"></i>
+                <span>World Bank Ready</span>
+            </div>
+        </div>
+
+        <!-- footer -->
+        <footer class="footer">
+            <div class="logo" style="font-size: 1.5rem;">
+                <i class="fas fa-seedling"></i>
+                AgroNigeria OS
+            </div>
+            <div class="footer-links">
+                <a href="#">privacy</a>
+                <a href="#">security</a>
+                <a href="#">contact</a>
+                <a href="#">extension</a>
+            </div>
+            <div class="social">
+                <i class="fab fa-linkedin"></i>
+                <i class="fab fa-x-twitter"></i>
+                <i class="fab fa-github"></i>
+            </div>
+        </footer>
+        <p style="text-align: center; padding: 1rem 0 2.5rem; color: #3f8b3f; font-size: 0.9rem;">
+            © 2026 NACIP — National Agricultural Coordination & Intelligence Platform
+        </p>
+    </main>
+</body>
 </html>
